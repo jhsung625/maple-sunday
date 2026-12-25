@@ -16,7 +16,7 @@ for item in soup.select(".event_board ul li"):
     if title_el and "썬데이" in title_el.text:
         title = title_el.text.strip()
         href = title_el["href"]
-        link = href if href.startswith("http") else BASE_URL + href
+        link = href if href.startswith("http") else "https://nexon.com" + href
 
         # 1. 공지 상세 페이지 안으로 접속
         detail_res = requests.get(link, headers=headers)
