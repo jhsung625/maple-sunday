@@ -24,24 +24,28 @@ for item in soup.select(".event_board ul li"):
         detail_res = requests.get(link, headers=headers)
         detail_soup = BeautifulSoup(detail_res.text, "html.parser")
 
-        # 2. 본문 영역(.new_board_con)에서 상세 이미지와 텍스트 추출
-        content_box = detail_soup.select_one(".new_board_con")
+        # 2. 상세 페이지 전체에서 본문 원본 이미지 찾기 (아이콘/로고 제외)
         detail_img = ""
-        detail_text = ""
+        all_imgs = []
+        for img in detail_soup.find_all("img"):
+            src = img.get("src", "")
+            # 상단 메뉴 로고, 아이콘, 작은 썸네일 제외하고 실제 넥슨 CDN 본문 이미지만 추출
+            if src and "nexon.com" in src and not any(x in src.lower() for x in ["logo", "icon", "btn", "common", "thumb"]):
+                if src.startswith("//"):
+                    src = "https:" + src
+                all_imgs.append(src)
 
+        if all_imgs:
+            # 보통 첫 번째(all_imgs[0])가 메인 공지 이미지이며, 여러 장일 경우 all_imgs[1]로 변경 가능
+            detail_img = all_imgs[0]
+
+        # 본문 텍스트 추출 (안내 문구용)
+        content_box = detail_soup.select_one(".new_board_con, .board_view_con, .view_con")
+        detail_text = ""
         if content_box:
-            # 본문에 포함된 모든 이미지 가져오기 (보통 첫 번째/두 번째 큰 이미지가 혜택 안내 이미지)
-            imgs = [img["src"] for img in content_box.find_all("img") if img.get("src")]
-            if imgs:
-                detail_img = imgs[0]
-            
-            # 본문 텍스트 추출 (너무 길면 1000자까지만 자름)
             raw_text = content_box.get_text(separator="\n", strip=True)
             if raw_text:
                 detail_text = raw_text[:1000]
-
-        # 본문 이미지가 없으면 목록 썸네일로 대체
-        if not detail_img:
             thumb_el = item.select_one("dt a img")
             detail_img = thumb_el["src"] if thumb_el else ""
 
