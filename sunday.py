@@ -22,13 +22,15 @@ with sync_playwright() as p:
         page.goto(link, wait_until="networkidle")
         page.wait_for_timeout(2000)
 
+# 세로가 가로보다 긴(naturalHeight > naturalWidth) 실제 공지 본문 원본 이미지 1장만 추출
         high_res_imgs = page.evaluate("""() => {
             const imgs = Array.from(document.querySelectorAll('img'));
             return imgs
-                .filter(img => img.naturalWidth >= 500 && img.src.includes('http'))
+                .filter(img => img.naturalWidth >= 500 && img.naturalHeight > img.naturalWidth && img.src.includes('http'))
+                .sort((a, b) => b.naturalHeight - a.naturalHeight)
                 .map(img => img.src);
         }""")
-        unique_imgs = list(dict.fromkeys(high_res_imgs))
+        unique_imgs = list(dict.fromkeys(high_res_imgs))[:1]
 
         # 1. 제목과 링크 카드 먼저 전송
         payload = {
