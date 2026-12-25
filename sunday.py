@@ -2,9 +2,10 @@ import requests
 from bs4 import BeautifulSoup
 
 WEBHOOK_URL = "https://discord.com/api/webhooks/1586037881980592198/LA7h3dOLtz0or6tu6CM4c0tpnNqtrltYVwKjbMZh-HcR-9S0cLfMAXvCWLNGb73z-R0e"
-
 URL = "https://nexon.com"
-res = requests.get(URL)
+
+headers = {"User-Agent": "Mozilla/5.0"}
+res = requests.get(URL, headers=headers)
 soup = BeautifulSoup(res.text, "html.parser")
 
 for item in soup.select(".event_board ul li"):
