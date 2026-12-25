@@ -11,7 +11,8 @@ with sync_playwright() as p:
     browser = p.chromium.launch(headless=True)
     page = browser.new_page(viewport={"width": 1280, "height": 1080})
     
-    page.goto(EVENT_URL, wait_until="networkidle")
+    page.goto(EVENT_URL, wait_until="domcontentloaded", timeout=60000)
+    page.wait_for_timeout(2000)
     sunday_link = page.locator("a", has_text="썬데이").first
     
     if sunday_link.count() > 0:
@@ -19,7 +20,7 @@ with sync_playwright() as p:
         href = sunday_link.get_attribute("href")
         link = href if href.startswith("http") else "https://" + HOST + href
 
-        page.goto(link, wait_until="networkidle")
+        page.goto(link, wait_until="domcontentloaded", timeout=60000)
         page.wait_for_timeout(2000)
 
 # 세로가 가로보다 긴(naturalHeight > naturalWidth) 실제 공지 본문 원본 이미지 1장만 추출
