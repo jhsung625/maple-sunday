@@ -2,8 +2,7 @@ import requests
 from bs4 import BeautifulSoup
 
 WEBHOOK_URL = "https://discord.com/api/webhooks/1586050612439810229/9DqDp6VhzTh72YYBY3adkngwe4h7XaaxCpVRBQBQhl2JLcEhzcc_z7y23vbN98nbPy21"
-BASE_URL = "https://nexon.com"
-EVENT_URL = BASE_URL + "/News/Event"
+BASE_URL = "https://maplestory.nexon.com/News/Event"
 
 headers = {
     "User-Agent": "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/120.0.0.0 Safari/537.36"
